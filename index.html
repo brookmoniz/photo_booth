@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DigiCam X — Oh, Snap!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <canvas id="snapshot" style="display:none;"></canvas>
+</head>
+<body>
+
+    <div class="app-wrapper">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="star-icon">★</div>
+                <h1>DigiCam X</h1>
+            </div>
+            <button class="auto-btn">AUTO</button>
+        </div>
+
+        <!-- Camera Preview -->
+        <div class="camera-preview">
+            <div class="preview-top-bar">
+                <span class="demo-badge">LIVE</span>
+                <span class="preview-time" id="liveTime">--:-- --</span>
+            </div>
+
+            <video id="camera" autoplay playsinline></video>
+
+            <div class="preview-bottom-bar">
+                <img id="photoDisplay" src="" alt="" style="display:none;" />
+            </div>
+        </div>
+
+        <!-- Inputs -->
+        <div class="inputs-row">
+            <div class="input-group">
+                <label for="date">DATE</label>
+                <input type="text" name="date" id="date" placeholder="MM/DD/YYYY" />
+            </div>
+            <div class="input-group">
+                <label for="title">TITLE</label>
+                <input type="text" name="title" id="title" placeholder="my_photo" />
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="ctrl-btn" id="menuBtn">MENU</button>
+            <button class="ctrl-btn" id="playBtn">VIEW PHOTOS</button>
+            <button class="capture-btn" id="captureBtn">📸</button>
+            <button class="ctrl-btn">▲</button>
+            <button class="ctrl-btn">▼</button>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-settings">
+                <span>ISO 400</span>
+                <span>F/2.8</span>
+                <span>1/60s</span>
+            </div>
+            <div class="battery">
+                <div class="battery-bar">
+                    <div class="battery-fill"></div>
+                </div>
+                <span>75%</span>
+            </div>
+        </div>
+
+        <!-- Flash message -->
+        <div class="flash-msg" id="flashMsg"></div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

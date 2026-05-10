@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DigiCam X — Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: #08152d;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 24px;
+            gap: 32px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .lens-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #000;
+            border: 1.5px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lens-inner {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #facc15;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: #d1d5db;
+        }
+
+        .back-btn {
+            padding: 8px 20px;
+            border-radius: 999px;
+            border: 1.5px solid #06b6d4;
+            background: transparent;
+            color: #22d3ee;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        /* Photobooth strip container */
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* Each strip */
+        .strip {
+            background: #fff;
+            border-radius: 6px;
+            padding: 10px 10px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 160px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            animation: popIn 0.3s ease forwards;
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        @keyframes popIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .strip img {
+            width: 100%;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            border-radius: 2px;
+            display: block;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .strip-label {
+            font-size: 9px;
+            color: #555;
+            text-align: center;
+            word-break: break-all;
+            line-height: 1.4;
+            padding-top: 4px;
+        }
+
+        /* Empty state */
+        .empty {
+            color: #374151;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .empty span {
+            display: block;
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        /* Loading */
+        .loading {
+            color: #22d3ee;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <div class="lens-icon">
+                <div class="lens-inner"></div>
+            </div>
+            <h1>Gallery</h1>
+        </div>
+        <a href="index.html" class="back-btn">← BACK</a>
+    </div>
+
+    <div class="gallery" id="gallery">
+        <p class="loading">Loading photos...</p>
+    </div>
+
+    <script>
+        async function loadPhotos() {
+            const gallery = document.getElementById('gallery');
+
+            try {
+                const response = await fetch('http://localhost:5000/photos');
+                const data = await response.json();
+
+                if (data.photos.length === 0) {
+                    gallery.innerHTML = `
+                        <div class="empty">
+                            <span>📷</span>
+                            No photos yet. Go snap some!
+                        </div>`;
+                    return;
+                }
+
+                gallery.innerHTML = '';
+
+                data.photos.forEach((filename, i) => {
+                    const strip = document.createElement('div');
+                    strip.className = 'strip';
+                    strip.style.animationDelay = `${i * 60}ms`;
+
+                    const img = document.createElement('img');
+                    img.src = `http://localhost:5000/photos/${filename}`;
+                    img.alt = filename;
+
+                    const label = document.createElement('div');
+                    label.className = 'strip-label';
+                    const match = filename.match(/^(.+)_(\d{4})(\d{2})(\d{2})_\d{6}\.jpg$/);
+                    if (match) {
+                        const title = match[1].replace(/_/g, ' ');
+                        const date = `${match[3]}/${match[4]}/${match[2]}`;
+                        label.innerHTML = `${title}<br>${date}`;
+                    } else {
+                        label.textContent = filename;
+                    }
+
+                    strip.appendChild(img);
+                    strip.appendChild(label);
+                    gallery.appendChild(strip);
+                });
+
+            } catch (err) {
+                gallery.innerHTML = `<div class="empty"><span>⚠️</span>Could not reach backend. Is Flask running?</div>`;
+                console.error(err);
+            }
+        }
+
+        loadPhotos();
+    </script>
+
+</body>
+</html>
