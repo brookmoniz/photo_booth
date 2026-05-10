@@ -1,1 +1,3 @@
-pip install flask flask-cors opencv-python
+flask
+flask-cors
+opencv-python
